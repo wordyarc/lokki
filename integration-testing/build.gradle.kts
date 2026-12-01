@@ -49,6 +49,7 @@ testing {
                 implementation(libs.spring.context)
                 implementation(libs.spring.test)
                 implementation("io.github.wordyarc.lokki:lokki-spring")
+                implementation("io.github.wordyarc.lokki:lokki-mockk")
                 implementation(libs.hibernate.validator)
                 implementation(libs.jackson.databind)
                 implementation(libs.gson)

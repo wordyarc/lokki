@@ -27,6 +27,7 @@ listOf(
     "lokki-core",
     "lokki-gradle-plugin",
     "lokki-maven",
+    "lokki-mockk",
     "lokki-spring",
 ).forEach { module ->
     include(module)

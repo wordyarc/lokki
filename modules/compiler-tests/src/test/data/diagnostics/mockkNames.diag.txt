@@ -1,0 +1,9 @@
+/mockkNames.kt:23:5: error: '@Mock' needs a 'lateinit var' or 'var' property: lokki assigns the property after the object is constructed.
+
+/mockkNames.kt:34:5: error: 'every' registers nothing without an answer: add 'returns', 'answers', 'throws' or 'just Runs' after the block.
+
+/mockkNames.kt:35:11: error: 'sample.Bolt' cannot be mocked: it is a final class. Extract an interface or make the class and its members open.
+
+/mockkNames.kt:36:16: error: The class of 'mockkClass' must be known at compile time, but it is not a class literal such as 'Car::class'.
+
+/mockkNames.kt:38:10: error: 'sample.Bolt' cannot be mocked: it is a final class. Extract an interface or make the class and its members open.
