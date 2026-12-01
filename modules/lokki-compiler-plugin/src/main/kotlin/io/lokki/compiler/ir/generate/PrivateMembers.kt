@@ -9,19 +9,13 @@ import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.ir.builders.irAnnotation
-import org.jetbrains.kotlin.ir.builders.irBlockBody
-import org.jetbrains.kotlin.ir.builders.irCall
-import org.jetbrains.kotlin.ir.builders.irGet
-import org.jetbrains.kotlin.ir.builders.irReturn
 import org.jetbrains.kotlin.ir.declarations.IrClass
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.expressions.IrCall
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrGetValue
-import org.jetbrains.kotlin.ir.types.defaultType
 import org.jetbrains.kotlin.ir.util.classIdOrFail
 import org.jetbrains.kotlin.ir.util.deepCopyWithSymbols
-import org.jetbrains.kotlin.ir.util.nonDispatchParameters
 import org.jetbrains.kotlin.ir.visitors.IrElementTransformerVoid
 import org.jetbrains.kotlin.ir.visitors.transformChildrenVoid
 import org.jetbrains.kotlin.name.Name
@@ -34,7 +28,7 @@ internal class PrivateMembers(private val lokki: LokkiIrContext, private val moc
         if (!lokki.compat.registersClassesAsMetadataVisible) return
         for (owner in classes.filter { it.isMockableBy(mockable) }) {
             owner.declarations.filterIsInstance<IrSimpleFunction>()
-                .filter { it.isPrivateInterceptable && !it.isTailrec && !it.isClassFinalizer }
+                .filter { it.isPrivateInterceptable && !it.isClassFinalizer }
                 .forEach { owner.addHook(it) }
         }
     }
@@ -52,18 +46,13 @@ internal class PrivateMembers(private val lokki: LokkiIrContext, private val moc
         hook.annotations = DeclarationIrBuilder(context, hook.symbol).run {
             listOf(irHidden(symbols, HOOK_MESSAGE), irAnnotation(symbols.jvmSynthetic))
         }
-        hook.callsItselfDirectly(this)
-        declarations += hook
-        function.body = DeclarationIrBuilder(context, function.symbol).irBlockBody {
-            +irReturn(
-                irCall(hook.symbol, function.returnType, function.typeParameters.map { it.defaultType }).apply {
-                    arguments[0] = irGet(function.dispatchReceiverParameter!!)
-                    function.nonDispatchParameters.forEach { parameter ->
-                        arguments[parameter.indexInParameters] = irGet(parameter)
-                    }
-                }
-            )
+        if (function.isTailrec || function.omitsArgumentsOfItself) {
+            hook.forwardTo(lokki, addMemberOriginal(lokki, function))
+        } else {
+            hook.callsItselfDirectly(this)
         }
+        declarations += hook
+        function.forwardTo(lokki, hook)
         context.metadataDeclarationRegistrar.registerFunctionAsMetadataVisible(hook)
     }
 

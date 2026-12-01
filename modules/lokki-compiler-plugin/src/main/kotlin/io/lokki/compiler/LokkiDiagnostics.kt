@@ -171,7 +171,8 @@ private object LokkiDiagnosticRenderers : BaseDiagnosticRendererFactory() {
         map.put(
             LokkiDiagnostics.LOKKI_FINAL_MEMBERS_NOT_MOCKED,
             "The mock of ''{0}'' does not intercept its final members {1}: they run the original code on an " +
-                "instance created without a constructor. {2}.",
+                "instance created without a constructor. {2}. If nothing calls them on the mock, suppress the " +
+                "warning with ''@Suppress(\"${LokkiDiagnostics.LOKKI_FINAL_MEMBERS_NOT_MOCKED.name}\")''.",
             CommonRenderers.STRING,
             CommonRenderers.STRING,
             CommonRenderers.STRING,
@@ -215,7 +216,9 @@ private object LokkiDiagnosticRenderers : BaseDiagnosticRendererFactory() {
             LokkiDiagnostics.LOKKI_SPY_ARGUMENT_NOT_CONSTRUCTOR_CALL,
             "The spy of ''{0}'' delegates to an existing instance: calls that the instance makes on itself " +
                 "bypass the spy, and the spy is a different object. Pass a constructor call, such as " +
-                "''spy({1}(...))'', to spy on the object itself.",
+                "''spy({1}(...))'', to spy on the object itself, or suppress the warning with " +
+                "''@Suppress(\"${LokkiDiagnostics.LOKKI_SPY_ARGUMENT_NOT_CONSTRUCTOR_CALL.name}\")'' if the " +
+                "delegation is intended.",
             CommonRenderers.STRING,
             CommonRenderers.STRING,
         )

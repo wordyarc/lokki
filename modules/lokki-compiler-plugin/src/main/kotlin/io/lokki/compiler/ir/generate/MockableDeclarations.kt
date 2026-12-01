@@ -70,7 +70,7 @@ internal val IrConstructor.isInterceptable: Boolean
     get() = origin == IrDeclarationOrigin.DEFINED && visibility.isInterceptable && !isExpect
 
 internal val IrSimpleFunction.isOpenable: Boolean
-    get() = correspondingPropertySymbol == null && !isTailrec && !isClassFinalizer && isOpenableAccessor
+    get() = correspondingPropertySymbol == null && !isClassFinalizer && isOpenableAccessor
 
 internal val IrSimpleFunction.isOpenableAccessor: Boolean
     get() = !isFakeOverride && dispatchReceiverParameter != null && !isInline && !isExpect &&

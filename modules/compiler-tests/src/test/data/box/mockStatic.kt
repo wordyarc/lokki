@@ -26,6 +26,10 @@ internal fun secret(): Int = 7
 
 tailrec fun countdown(n: Int): Int = if (n == 0) 0 else countdown(n - 1)
 
+tailrec fun drain(n: Int, step: Int = 1): Int = if (n <= 0) n else drain(n - step)
+
+fun depth(n: Int, step: Int = 1): Int = if (n <= 0) 0 else 1 + depth(n - step)
+
 @JvmName("sizeOfInts")
 fun size(xs: List<Int>): Int = xs.size
 
@@ -94,6 +98,8 @@ import marked.inMarkedFile
 import named.picked
 import sample.buildCar
 import sample.countdown
+import sample.depth
+import sample.drain
 import sample.echo
 import sample.later
 import sample.log
@@ -197,6 +203,10 @@ private fun stubs(): String? {
     if (secret() != 8) return "Fail: internal function"
     every { countdown(3) } returns 42
     if (countdown(3) != 42 || countdown(2) != 0) return "Fail: tailrec function"
+    every { drain(1) } returns 42
+    if (drain(1) != 42 || drain(1_000_000) != 0) return "Fail: tailrec function that omits a default"
+    every { depth(1) } returns 42
+    if (depth(1) != 42 || depth(3) != 3) return "Fail: recursion that omits a default"
 
     mockStatic(::shared)
     every { shared() } returns "mocked"

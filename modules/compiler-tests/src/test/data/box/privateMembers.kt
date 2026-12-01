@@ -43,6 +43,30 @@ class Recursive {
     private fun count(n: Int): Int = if (n == 0) 0 else 1 + count(n - 1)
 }
 
+class RecursiveDefaults {
+    fun run(n: Int) = count(n)
+
+    private fun count(n: Int, step: Int = 1): Int = if (n <= 0) 0 else 1 + count(n - step)
+}
+
+object RecursiveObject {
+    fun run(n: Int) = count(n)
+
+    private fun count(n: Int, step: Int = 1): Int = if (n <= 0) 0 else 1 + count(n - step)
+}
+
+class Chain(private val next: Chain?) {
+    fun length() = count()
+
+    private fun count(base: Int = 1): Int = if (next == null) base else base + next.count()
+}
+
+class Loop {
+    fun run(n: Int) = spin(n)
+
+    private tailrec fun spin(n: Int, step: Int = 1): Int = if (n <= 0) n else spin(n - step)
+}
+
 class Defaults {
     fun y() = x()
 
@@ -146,6 +170,22 @@ fun box(): String = lokkiScope {
     val recursive = spy(Recursive(), recordPrivateCalls = true)
     if (recursive.run(2) != 2) return@lokkiScope "recursion"
     verify(exactly = 1) { recursive["count"](any<Int>()) }
+
+    val defaulted = spy(RecursiveDefaults(), recordPrivateCalls = true)
+    if (defaulted.run(2) != 2) return@lokkiScope "recursion that omits a default"
+    verify(exactly = 1) { defaulted["count"](any<Int>(), any<Int>()) }
+    every { defaulted["count"](1, any<Int>()) } returns 42
+    if (defaulted.run(1) != 42 || defaulted.run(3) != 3) return@lokkiScope "stub of a function that omits a default"
+    if (RecursiveDefaults().run(3) != 3 || RecursiveObject.run(3) != 3) return@lokkiScope "plain recursion"
+
+    val tail = spy(Chain(null))
+    every { tail["count"](any<Int>()) } returns 10
+    if (Chain(tail).length() != 11) return@lokkiScope "recursion into another instance"
+
+    val loop = spy<Loop>()
+    if (loop.run(1_000_000) != 0) return@lokkiScope "private tailrec function"
+    every { loop["spin"](3, any<Int>()) } returns 42
+    if (loop.run(3) != 42) return@lokkiScope "stub of a private tailrec function"
 
     val defaults = spy<Defaults>()
     every { defaults["x"](7) } returns 1

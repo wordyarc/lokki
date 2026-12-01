@@ -1,8 +1,8 @@
-/test.kt:94:23: warning: The mock of 'sample.Engine' does not intercept its final members 'code', 'countdown', 'doubled', 'serial', 'twice': they run the original code on an instance created without a constructor. lokki { mockable(...) } does not open inline and tailrec functions, @JvmField properties and members inherited from classes it does not open.
+/test.kt:94:23: warning: The mock of 'sample.Engine' does not intercept its final members 'code', 'serial': they run the original code on an instance created without a constructor. lokki { mockable(...) } does not open @JvmField properties and members inherited from classes it does not open. If nothing calls them on the mock, suppress the warning with '@Suppress("LOKKI_FINAL_MEMBERS_NOT_MOCKED")'.
 
-/test.kt:97:10: warning: The mock of 'sample.Aliased' does not intercept its final members 'code', 'serial', 'tag': they run the original code on an instance created without a constructor. lokki { mockable(...) } does not open inline and tailrec functions, @JvmField properties and members inherited from classes it does not open.
+/test.kt:97:10: warning: The mock of 'sample.Aliased' does not intercept its final members 'code', 'serial', 'tag': they run the original code on an instance created without a constructor. lokki { mockable(...) } does not open @JvmField properties and members inherited from classes it does not open. If nothing calls them on the mock, suppress the warning with '@Suppress("LOKKI_FINAL_MEMBERS_NOT_MOCKED")'.
 
-/test.kt:98:10: warning: The mock of 'sample.Tagged' does not intercept its final members 'tag': they run the original code on an instance created without a constructor. lokki { mockable(...) } does not open inline and tailrec functions, @JvmField properties and members inherited from classes it does not open.
+/test.kt:98:10: warning: The mock of 'sample.Tagged' does not intercept its final members 'tag': they run the original code on an instance created without a constructor. lokki { mockable(...) } does not open @JvmField properties and members inherited from classes it does not open. If nothing calls them on the mock, suppress the warning with '@Suppress("LOKKI_FINAL_MEMBERS_NOT_MOCKED")'.
 
 /test.kt:100:10: error: 'sample.Rpm' cannot be mocked: it is a final class. Extract an interface or make the class and its members open.
 

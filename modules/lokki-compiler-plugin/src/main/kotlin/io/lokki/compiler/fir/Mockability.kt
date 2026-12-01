@@ -100,7 +100,7 @@ internal fun FirRegularClassSymbol.findFinalMembers(): List<String> {
     memberScope().processAllCallables { member ->
         val owner = member.unwrapFakeOverrides().containingClassLookupTag()?.toRegularClassSymbol(holder.session)
         if (member.isFinal && !member.isOpenedInBytecode(holder.session) && member.visibility != Visibilities.Private &&
-            !member.isClassFinalizer(holder.session) &&
+            !member.hasInlineBody && !member.isClassFinalizer(holder.session) &&
             owner != null && holder.session.moduleData.canSeeInternalsOf(owner.moduleData)
         ) {
             members += member.name.asString()
@@ -115,7 +115,7 @@ internal fun FirRegularClassSymbol.findFinalDeclaredMembers(): List<String> {
     val scope = memberScope()
     val declared = mutableListOf<FirCallableSymbol<*>>()
     scope.processAllCallables { member ->
-        if (member !is FirFieldSymbol && member.visibility == Visibilities.Public &&
+        if (member !is FirFieldSymbol && member.visibility == Visibilities.Public && !member.hasInlineBody &&
             member.unwrapFakeOverrides() === member && member.containingClassLookupTag() == toLookupTag() &&
             !scope.overrides(member)
         ) {

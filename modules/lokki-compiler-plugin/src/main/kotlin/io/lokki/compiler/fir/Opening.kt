@@ -15,7 +15,6 @@ import org.jetbrains.kotlin.fir.declarations.toAnnotationClassId
 import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
 import org.jetbrains.kotlin.fir.declarations.utils.isInline
 import org.jetbrains.kotlin.fir.declarations.utils.isInlineOrValue
-import org.jetbrains.kotlin.fir.declarations.utils.isTailRec
 import org.jetbrains.kotlin.fir.declarations.utils.modality
 import org.jetbrains.kotlin.fir.moduleData
 import org.jetbrains.kotlin.fir.packageFqName
@@ -46,10 +45,12 @@ internal fun FirCallableSymbol<*>.isOpenedInBytecode(session: FirSession): Boole
     val declaration = unwrapFakeOverrides().let { (it as? FirPropertyAccessorSymbol)?.propertySymbol ?: it }
     if (declaration.mark() == InterceptionMark.CURRENT) return true
     val owner = declaration.containingClassLookupTag()?.toRegularClassSymbol(session) ?: return false
-    val inline = if (declaration is FirPropertySymbol) declaration.getterSymbol?.isInline == true else declaration.isInline
     val opened = owner.isUnmarkedSource(session) || owner.isOpenedInThisCompilation(session)
-    return opened && !inline && !declaration.isTailRec
+    return opened && !declaration.hasInlineBody
 }
+
+internal val FirCallableSymbol<*>.hasInlineBody: Boolean
+    get() = if (this is FirPropertySymbol) getterSymbol?.isInline == true else isInline
 
 internal fun FirCallableSymbol<*>.isClassFinalizer(session: FirSession): Boolean {
     if (this !is FirNamedFunctionSymbol || name.asString() != FINALIZE) return false

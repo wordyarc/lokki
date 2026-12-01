@@ -29,6 +29,10 @@ object Clock : TimeSource {
 
     tailrec fun countdown(n: Int): Int = if (n == 0) 0 else countdown(n - 1)
 
+    tailrec fun drain(n: Int, step: Int = 1): Int = if (n <= 0) n else drain(n - step)
+
+    fun depth(n: Int, step: Int = 1): Int = if (n <= 0) 0 else 1 + depth(n - step)
+
     fun log(vararg lines: String): Int = lines.size
 }
 
@@ -171,6 +175,10 @@ private fun stubs(): String? {
     }
     every { Clock.countdown(3) } returns 42
     if (Clock.countdown(3) != 42 || Clock.countdown(2) != 0) return "Fail: tailrec member"
+    every { Clock.drain(1) } returns 42
+    if (Clock.drain(1) != 42 || Clock.drain(1_000_000) != 0) return "Fail: tailrec member that omits a default"
+    every { Clock.depth(1) } returns 42
+    if (Clock.depth(1) != 42 || Clock.depth(3) != 3) return "Fail: recursion that omits a default"
     every { Clock.log(*anyVararg()) } returns 7
     if (Clock.log("a", "b") != 7) return "Fail: vararg member"
 

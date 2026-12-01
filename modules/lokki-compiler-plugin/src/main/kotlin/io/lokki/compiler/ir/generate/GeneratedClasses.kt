@@ -89,6 +89,7 @@ internal fun IrSimpleFunction.materializeIn(
     modality: Modality = Modality.FINAL,
 ) {
     isFakeOverride = false
+    isTailrec = false
     this.origin = origin
     this.modality = modality
     parameters = parameters.map {

@@ -13,7 +13,7 @@ import org.jetbrains.kotlin.ir.declarations.IrOverridableDeclaration
 import org.jetbrains.kotlin.ir.declarations.IrProperty
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 
-internal class MockableClasses(lokki: LokkiIrContext, private val mockable: MockablePatterns) {
+internal class MockableClasses(private val lokki: LokkiIrContext, private val mockable: MockablePatterns) {
     private val registrar = lokki.pluginContext.metadataDeclarationRegistrar
 
     fun open(classes: List<IrClass>) {
@@ -22,9 +22,12 @@ internal class MockableClasses(lokki: LokkiIrContext, private val mockable: Mock
 
     private fun open(declaration: IrClass) {
         declaration.modality = declaration.modality.opened
-        for (member in declaration.declarations) {
+        for (member in declaration.declarations.toList()) {
             when {
-                member is IrSimpleFunction && member.isOpenable -> member.open()
+                member is IrSimpleFunction && member.isOpenable -> {
+                    if (member.isTailrec) member.forwardTo(lokki, declaration.addMemberOriginal(lokki, member))
+                    member.open()
+                }
                 member is IrProperty && member.isOpenable -> {
                     member.open()
                     listOfNotNull(member.getter, member.setter?.takeIf { it.isOpenableAccessor })

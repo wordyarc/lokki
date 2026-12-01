@@ -10,7 +10,7 @@
 
 /mockFields.kt:57:5: warning: 'kotlin.collections.List' should not be mocked: use a real 'kotlin.collections.Collection' instead.
 
-/mockFields.kt:60:5: warning: The mock of 'sample.Gearbox' does not intercept its final members 'gear': they run the original code on an instance created without a constructor. Make them open.
+/mockFields.kt:60:5: warning: The mock of 'sample.Gearbox' does not intercept its final members 'gear': they run the original code on an instance created without a constructor. Make them open. If nothing calls them on the mock, suppress the warning with '@Suppress("LOKKI_FINAL_MEMBERS_NOT_MOCKED")'.
 
 /mockFields.kt:72:5: error: '@Spy' needs a 'lateinit var' or 'var' property: lokki assigns the property after the object is constructed. A 'val' can be a spy only with a constructor call of an open class as the initializer, such as 'val car = Car()'.
 

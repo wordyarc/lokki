@@ -278,8 +278,8 @@ private fun MockedType.check(interfaces: () -> Boolean): Boolean {
     if (finalMembers.isNotEmpty()) {
         val advice = when {
             mocked.isOpenedInBytecode(context.session) ->
-                "lokki { mockable(...) } does not open inline and tailrec functions, @JvmField properties and " +
-                    "members inherited from classes it does not open"
+                "lokki { mockable(...) } does not open @JvmField properties and members inherited from classes " +
+                    "it does not open"
             mocked.isFromFriendKotlinModule(context.session) ->
                 "Make them open or add their classes to lokki { mockable(...) }"
             !context.session.moduleData.canSeeInternalsOf(mocked.moduleData) -> LIBRARY_CLASS_ADVICE

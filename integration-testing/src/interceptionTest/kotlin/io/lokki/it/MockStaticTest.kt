@@ -6,6 +6,7 @@ import io.lokki.it.mockable.forecast
 import io.lokki.it.mockable.season
 import io.lokki.it.mockable.stamp
 import io.lokki.it.mockable.today
+import io.lokki.it.mockable.weeksOf
 import io.lokki.junit5.LokkiExtension
 import io.lokki.mockStatic
 import io.lokki.verify
@@ -74,6 +75,14 @@ class MockStaticTest {
 
         assertEquals("cold winter", forecast())
         verify { season() }
+    }
+
+    @Test
+    fun recursionWithAnOmittedDefaultStaysInTheOriginal() {
+        every { weeksOf(7) } returns 42
+
+        assertEquals(42, weeksOf(7))
+        assertEquals(3, weeksOf(21))
     }
 
     @Test

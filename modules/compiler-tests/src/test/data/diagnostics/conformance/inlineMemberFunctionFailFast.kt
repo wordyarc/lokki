@@ -22,6 +22,6 @@ fun stubOfNonInlineWrapperReturnsConfiguredValue() {
 }
 
 fun stubOfInlineFunctionFromKotlinThrowsDescriptiveError() {
-    val inlineMock = mock<<!LOKKI_FINAL_MEMBERS_NOT_MOCKED!>HasInline<!>>()
+    val inlineMock = mock<HasInline>()
     every { inlineMock.<!LOKKI_NOT_INTERCEPTABLE!>addOne<!>(any()) } returns 42
 }

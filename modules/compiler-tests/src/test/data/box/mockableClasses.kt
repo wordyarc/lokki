@@ -18,7 +18,7 @@ class Engine(val power: Int, @JvmField val code: String = "code") {
 
     inline fun twice(block: () -> Int): Int = block() + block()
 
-    tailrec fun countdown(n: Int): Int = if (n == 0) 0 else countdown(n - 1)
+    tailrec fun countdown(n: Int, step: Int = 1): Int = if (n <= 0) n else countdown(n - step)
 
     class Part {
         fun name(): String = "part"
@@ -27,6 +27,14 @@ class Engine(val power: Int, @JvmField val code: String = "code") {
     companion object {
         fun create(): Engine = Engine(1)
     }
+}
+
+abstract class Drain {
+    abstract fun empty(n: Int): Int
+}
+
+class Sink : Drain() {
+    override tailrec fun empty(n: Int): Int = if (n <= 0) n else empty(n - 1)
 }
 
 abstract class Starter {
@@ -135,6 +143,7 @@ import sample.engine.Mode
 import sample.engine.Registry
 import sample.engine.Rpm
 import sample.engine.Sensor
+import sample.engine.Sink
 import sample.engine.Spec
 import sample.engine.Starter
 import sample.engine.Token
@@ -185,6 +194,16 @@ fun box(): String {
     every { engine.revision } returns 3
     if (engine.id() != 2 || engine.revision != 3) return "Fail: explicitly final member"
 
+    every { engine.countdown(3) } returns 42
+    if (engine.countdown(3) != 42) return "Fail: tailrec function"
+    every { engine.countdown(more(3), any()) } answers { callOriginal() }
+    if (engine.countdown(1_000_000) != 0) return "Fail: original of a tailrec function"
+
+    val sink = mock<Sink>()
+    every { sink.empty(3) } returns 42
+    every { sink.empty(more(3)) } answers { callOriginal() }
+    if (sink.empty(3) != 42 || sink.empty(1_000_000) != 0) return "Fail: tailrec override"
+
     val starter = mock<Starter>()
     every { starter.kick() } returns "mocked"
     if (starter.kick() != "mocked") return "Fail: final member of an abstract class"
@@ -219,14 +238,15 @@ private fun checkModifiers(): String {
     if (engine.isFinal("getMode")) return "Fail: property was not opened"
     if (engine.isFinal("id")) return "Fail: explicit final member was not opened"
     if (!engine.isFinal("twice", Function0::class.java)) return "Fail: inline function was opened"
-    if (!engine.isFinal("countdown", Int::class.javaPrimitiveType!!)) return "Fail: tailrec function was opened"
+    if (engine.isFinal("countdown", Int::class.javaPrimitiveType!!, Int::class.javaPrimitiveType!!)) {
+        return "Fail: tailrec function was not opened"
+    }
     if (engine.isFinal("getRevision")) return "Fail: property with a private setter was not opened"
     if (Spec::class.java.isFinal("component1") || Spec::class.java.isFinal("copy", Int::class.javaPrimitiveType!!)) {
         return "Fail: generated data class members were not opened"
     }
-    if (Engine(1).countdown(3) != 0 || Engine(1).serial != "serial" || Engine(1).code != "code") {
-        return "Fail: members that stay final"
-    }
+    if (Engine(1).countdown(1_000_000) != 0) return "Fail: tailrec function of the original class"
+    if (Engine(1).serial != "serial" || Engine(1).code != "code") return "Fail: members that stay final"
 
     if (Locked::class.java.isFinal()) return "Fail: explicitly final class was not opened"
 

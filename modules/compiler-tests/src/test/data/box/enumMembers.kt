@@ -21,6 +21,8 @@ enum class Op {
         override fun apply(a: Int, b: Int) = a + b
 
         override fun title() = "add:" + super.title()
+
+        override fun sum(n: Int, step: Int): Int = if (n <= 0) 0 else n + sum(n - step)
     },
     MUL {
         override fun apply(a: Int, b: Int) = a * b
@@ -29,6 +31,8 @@ enum class Op {
     abstract fun apply(a: Int, b: Int): Int
 
     open fun title() = "op"
+
+    open fun sum(n: Int, step: Int = 1): Int = 0
 
     fun twice(a: Int) = apply(a, a)
 }
@@ -112,6 +116,10 @@ fun box(): String = lokkiScope {
         if (Op.ADD.title() != "add:op") return@lokkiScope "super call: ${Op.ADD.title()}"
         every { Op.ADD.title() } returns "t"
         if (Op.ADD.title() != "t" || Op.MUL.title() != "op") return@lokkiScope "open member"
+        every { Op.ADD.sum(1) } returns 42
+        if (Op.ADD.sum(1) != 42 || Op.ADD.sum(3) != 6 || Op.MUL.sum(3) != 0) {
+            return@lokkiScope "recursion of an entry that omits a default"
+        }
     }
     if (Op.ADD.apply(1, 2) != 3) return@lokkiScope "after the block"
     mockObject(Coded.ONE) {

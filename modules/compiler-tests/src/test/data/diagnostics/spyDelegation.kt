@@ -63,6 +63,11 @@ fun test(settings: Settings, pump: Pump, valve: Valve, gauge: Gauge) {
     spy(Outer().Inner())
 }
 
+@Suppress("LOKKI_SPY_ARGUMENT_NOT_CONSTRUCTOR_CALL")
+fun suppressed(settings: Settings) {
+    spy(settings)
+}
+
 class Fixture {
     <!LOKKI_TYPE_NOT_MOCKABLE!>@Spy
     lateinit var lateEngine: Engine<!>
