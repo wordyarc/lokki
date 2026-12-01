@@ -2,6 +2,8 @@ package io.lokki.it
 
 import io.lokki.LokkiException
 import io.lokki.every
+import io.lokki.it.mockable.forecast
+import io.lokki.it.mockable.season
 import io.lokki.it.mockable.stamp
 import io.lokki.it.mockable.today
 import io.lokki.junit5.LokkiExtension
@@ -64,6 +66,14 @@ class MockStaticTest {
 
         assertEquals("issued later", stamp())
         verify { today() }
+    }
+
+    @Test
+    fun fileClassPatternCoversTheFunctionsOfTheFile() {
+        every { season() } returns "winter"
+
+        assertEquals("cold winter", forecast())
+        verify { season() }
     }
 
     @Test

@@ -1,4 +1,4 @@
-// INTERCEPTABLE: fixture.Clock fixture.Engine fixture.now fixture.Marked
+// INTERCEPTABLE: fixture.Clock fixture.Engine fixture.now fixture.Marked fixture.HelpersKt fixture.Renamed
 // FILE: fixture.kt
 package fixture
 
@@ -28,13 +28,27 @@ class Holder {
     }
 }
 
+// FILE: helpers.kt
+package fixture
+
+fun helper(): String = "real helper"
+
+// FILE: renamed.kt
+@file:JvmName("Renamed")
+
+package fixture
+
+fun renamed(): String = "real renamed"
+
 // FILE: test.kt
 package test
 
 import fixture.Clock
 import fixture.Engine
+import fixture.helper
 import fixture.marked
 import fixture.now
+import fixture.renamed
 import io.lokki.every
 import io.lokki.lokkiScope
 import io.lokki.mock
@@ -67,5 +81,10 @@ fun box(): String =
         every { marked() } returns "stubbed marked"
         if (now() != "stubbed") return@lokkiScope "Fail top-level function"
         if (marked() != "stubbed marked") return@lokkiScope "Fail annotated function"
+
+        every { helper() } returns "stubbed helper"
+        every { renamed() } returns "stubbed renamed"
+        if (helper() != "stubbed helper") return@lokkiScope "Fail function of a file class"
+        if (renamed() != "stubbed renamed") return@lokkiScope "Fail function of a file class named by @JvmName"
         "OK"
     }

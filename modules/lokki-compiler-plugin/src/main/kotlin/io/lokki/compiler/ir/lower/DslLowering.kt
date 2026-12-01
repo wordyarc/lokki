@@ -438,8 +438,8 @@ internal class DslLowering(
                     file.diagnostics.objectNotInterceptable(
                         element,
                         className,
-                        "it is not a file class with interception points: add its functions or package to " +
-                            "lokki { interceptable(...) } of the module that declares them",
+                        "it is not a file class with interception points: add it, its functions or its package " +
+                            "to lokki { interceptable(...) } of the module that declares it",
                     )
                     return null
                 }

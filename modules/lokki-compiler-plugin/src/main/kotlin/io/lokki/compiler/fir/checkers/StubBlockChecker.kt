@@ -252,18 +252,24 @@ private class StubBlock(
                             .orEmpty()
                 },
             )
-            call.extensionReceiver != null ->
-                notInterceptable(call, callee, "it is an extension, not a member. $action the member it calls")
+            call.extensionReceiver != null -> notInterceptable(call, callee, extensionReason(callee))
             else -> notInterceptable(call, callee, notMemberReason(callee))
         }
     }
 
+    private fun extensionReason(callee: FirCallableSymbol<*>): String =
+        "it is an extension, not a member. $action the member it calls" +
+            missingPoints(callee)?.advice?.let { ", or give the extension interception points: $it" }.orEmpty()
+
     private fun notMemberReason(callee: FirCallableSymbol<*>): String =
         when (val exclusion = with(context) { callee.exclusion() }) {
-            null -> "it is not a member"
+            null -> missingPoints(callee)?.reason ?: "it is not a member"
             InterceptionExclusion.INLINE -> inlineReason
             else -> exclusion.reason
         }
+
+    private fun missingPoints(callee: FirCallableSymbol<*>): MemberInterception.NotIntercepted? =
+        with(context) { callee.staticInterception() } as? MemberInterception.NotIntercepted
 
     private val inlineReason: String
         get() = "it is inline. $action the member it calls"

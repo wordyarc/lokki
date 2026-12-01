@@ -47,17 +47,21 @@ internal sealed interface MemberInterception {
 
     object Intercepted : MemberInterception
 
-    class NotIntercepted(val reason: String) : MemberInterception
+    class NotIntercepted(val reason: String, val advice: String? = null) : MemberInterception
+}
+
+private class InterceptionProblem(val state: String, val advice: String) {
+    override fun toString(): String = "$state: $advice"
 }
 
 context(context: CheckerContext)
 internal fun FirRegularClassSymbol.interceptionProblem(): String? {
     if (origin is FirDeclarationOrigin.Source) {
-        return DECLARED_HERE.takeIf {
+        return declaredHere("it").toString().takeIf {
             moduleData == context.session.moduleData && !isInterceptableInThisCompilation(context.session)
         }
     }
-    return markProblem("it or its package")
+    return markProblem("it or its package")?.toString()
 }
 
 context(context: CheckerContext)
@@ -99,10 +103,11 @@ internal fun FirRegularClassSymbol.constructorInterceptionProblem(): String? {
         isInner -> "it is an inner class"
         isInlineOrValue -> "it is a value class"
         modality == Modality.ABSTRACT || modality == Modality.SEALED -> "it is abstract, so it has no instances of its own"
-        origin is FirDeclarationOrigin.Source -> DECLARED_HERE.takeIf {
+        origin is FirDeclarationOrigin.Source -> declaredHere("it").toString().takeIf {
             moduleData == context.session.moduleData && !isInterceptableInThisCompilation(context.session)
         }
-        else -> markProblem("it or its package") ?: NO_CONSTRUCTOR_INTERCEPTION.takeIf { !hasConstructorRedirect() }
+        else -> markProblem("it or its package")?.toString()
+            ?: NO_CONSTRUCTOR_INTERCEPTION.takeIf { !hasConstructorRedirect() }
     }
 }
 
@@ -131,14 +136,15 @@ internal fun FirCallableSymbol<*>.staticInterception(): MemberInterception {
     if (id.classId != null || id.packageName == CallableId.PACKAGE_FQ_NAME_FOR_LOCAL) {
         return MemberInterception.NotApplicable
     }
+    exclusion()?.let { return MemberInterception.NotIntercepted(it.reason) }
+    val pattern = "'${id.asSingleFqName()}'"
     val problem = when {
-        origin is FirDeclarationOrigin.Source -> DECLARED_HERE.takeIf {
+        origin is FirDeclarationOrigin.Source -> declaredHere(pattern).takeIf {
             moduleData == context.session.moduleData && !isInterceptableInThisCompilation(context.session)
         }
-        else -> markProblem("it, its file or its package")
+        else -> markProblem("$pattern, its file class or its package")
     }
-    val reason = exclusion()?.reason ?: problem?.let { "it $it" }
-    return reason?.let(MemberInterception::NotIntercepted) ?: MemberInterception.Intercepted
+    return problem?.let { MemberInterception.NotIntercepted("it $it", it.advice) } ?: MemberInterception.Intercepted
 }
 
 context(context: CheckerContext)
@@ -164,25 +170,29 @@ private fun InterceptionExclusion.excludes(callable: FirCallableSymbol<*>, sessi
 private val JVM_FIELD = ClassId.topLevel(JvmAbi.JVM_FIELD_ANNOTATION_FQ_NAME)
 
 context(context: CheckerContext)
-private fun FirBasedSymbol<*>.markProblem(additions: String): String? =
+private fun FirBasedSymbol<*>.markProblem(additions: String): InterceptionProblem? =
     when (mark()) {
         InterceptionMark.CURRENT -> null
-        InterceptionMark.OTHER_FORMAT ->
-            "has interception points of another version of lokki: rebuild the module that declares it"
-        InterceptionMark.ABSENT -> missingInterceptionPoints()
-            ?: "has no interception points: add $additions to lokki { interceptable(...) } of the module that " +
-                "declares it"
+        InterceptionMark.OTHER_FORMAT -> InterceptionProblem(
+            "has interception points of another version of lokki",
+            "rebuild the module that declares it",
+        )
+        InterceptionMark.ABSENT -> InterceptionProblem(
+            "has no interception points",
+            when {
+                context.session.lokkiEnvironment.interceptionPoints ->
+                    "add $additions to lokki { interceptable(...) } of the module that declares it"
+                else -> "lokki generates them on Kotlin $INTERCEPTION_POINTS_KOTLIN or newer"
+            },
+        )
     }
-
-context(context: CheckerContext)
-private fun missingInterceptionPoints(): String? =
-    "has no interception points: lokki generates them on Kotlin $INTERCEPTION_POINTS_KOTLIN or newer"
-        .takeUnless { context.session.lokkiEnvironment.interceptionPoints }
 
 @OptIn(SymbolInternals::class)
 internal fun FirBasedSymbol<*>.mark(): InterceptionMark =
     InterceptionMark.of(fir.compilerPluginMetadata?.get(BuildConfig.COMPILER_PLUGIN_ID))
 
-private const val DECLARED_HERE =
-    "is declared in this compilation and has no interception points: name it in lokki { interceptable(...) } " +
-        "(in test sources a package pattern does not apply)"
+private fun declaredHere(name: String): InterceptionProblem =
+    InterceptionProblem(
+        "is declared in this compilation and has no interception points",
+        "name $name in lokki { interceptable(...) } (in test sources a package pattern does not apply)",
+    )

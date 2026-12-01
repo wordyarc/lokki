@@ -20,6 +20,7 @@ lokki {
         "io.lokki.it.mockable.Ticket",
         "io.lokki.it.mockable.today",
         "io.lokki.it.mockable.stamp",
+        "io.lokki.it.mockable.SeasonKt",
         "io.lokki.it.conformance.**",
     )
 }

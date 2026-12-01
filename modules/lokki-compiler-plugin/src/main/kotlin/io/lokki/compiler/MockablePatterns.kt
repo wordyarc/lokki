@@ -23,8 +23,8 @@ internal fun mockablePatternProblem(pattern: String, option: String = BuildConfi
     if (name.isNotEmpty() && isValidJavaFqName(name)) return null
     val names = when (option) {
         BuildConfig.INTERCEPTABLE_OPTION ->
-            "a class, an object, an annotation or a function, e.g. 'com.acme.**', 'com.acme.Engine', " +
-                "'com.acme.Clock', 'com.acme.Mockable' or 'com.acme.buildCar'"
+            "a class, an object, an annotation, a function or a file class, e.g. 'com.acme.**', " +
+                "'com.acme.Engine', 'com.acme.Clock', 'com.acme.Mockable', 'com.acme.buildCar' or 'com.acme.UtilsKt'"
         else -> "a class or an annotation, e.g. 'com.acme.**', 'com.acme.Engine' or 'com.acme.Mockable'"
     }
     return "Invalid $option pattern '$pattern': expected a package followed by '$SUBPACKAGES', $names"

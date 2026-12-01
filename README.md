@@ -128,7 +128,8 @@ that need a scope, such as `mockObject` and `mockStatic`, throw `LokkiException`
 Without an agent, only calls of open members can be intercepted. Classes of the module's main code that match a
 `mockable` pattern are open in the bytecode, together with their members. Declarations that match an `interceptable`
 pattern also get interception points: `object`s, top-level functions and constructor calls. A pattern is a package with
-its subpackages (`com.example.**`), a class, an annotation or, for `interceptable`, an object or a function.
+its subpackages (`com.example.**`), a class or an annotation, and for `interceptable` also an object, a function
+(`com.example.newId`) or a file by the name of its class (`com.example.UtilsKt`).
 
 ```kotlin
 // build.gradle.kts

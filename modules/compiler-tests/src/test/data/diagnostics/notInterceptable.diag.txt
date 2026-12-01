@@ -1,12 +1,12 @@
-/test.kt:87:13: error: A call of 'top' cannot be intercepted: it is not a member.
+/test.kt:87:13: error: A call of 'top' cannot be intercepted: it is declared in this compilation and has no interception points: name 'sample.top' in lokki { interceptable(...) } (in test sources a package pattern does not apply).
 
-/test.kt:88:13: error: A call of 'topProperty' cannot be intercepted: it is not a member.
+/test.kt:88:13: error: A call of 'topProperty' cannot be intercepted: it is declared in this compilation and has no interception points: name 'sample.topProperty' in lokki { interceptable(...) } (in test sources a package pattern does not apply).
 
 /test.kt:89:13: error: A call of 'local' cannot be intercepted: it is not a member.
 
-/test.kt:90:18: error: A call of 'first' cannot be intercepted: it is an extension, not a member. Stub the member it calls.
+/test.kt:90:18: error: A call of 'first' cannot be intercepted: it is an extension, not a member. Stub the member it calls, or give the extension interception points: name 'sample.first' in lokki { interceptable(...) } (in test sources a package pattern does not apply).
 
-/test.kt:91:18: error: A call of 'empty' cannot be intercepted: it is an extension, not a member. Stub the member it calls.
+/test.kt:91:18: error: A call of 'empty' cannot be intercepted: it is an extension, not a member. Stub the member it calls, or give the extension interception points: name 'sample.empty' in lokki { interceptable(...) } (in test sources a package pattern does not apply).
 
 /test.kt:92:13: error: A call of 'Impl' cannot be intercepted: it is not a member.
 
@@ -48,15 +48,15 @@
 
 /test.kt:111:23: error: A call of 'refresh' cannot be intercepted: it is final.
 
-/test.kt:112:20: error: A call of 'first' cannot be intercepted: it is an extension, not a member. Stub the member it calls.
+/test.kt:112:20: error: A call of 'first' cannot be intercepted: it is an extension, not a member. Stub the member it calls, or give the extension interception points: name 'sample.first' in lokki { interceptable(...) } (in test sources a package pattern does not apply).
 
-/test.kt:131:19: error: A call of 'first' cannot be intercepted: it is an extension, not a member. Verify the member it calls.
+/test.kt:131:19: error: A call of 'first' cannot be intercepted: it is an extension, not a member. Verify the member it calls, or give the extension interception points: name 'sample.first' in lokki { interceptable(...) } (in test sources a package pattern does not apply).
 
 /test.kt:132:22: error: A call of 'typed' cannot be intercepted: it is inline. Verify the member it calls.
 
-/test.kt:133:14: error: A call of 'top' cannot be intercepted: it is not a member.
+/test.kt:133:14: error: A call of 'top' cannot be intercepted: it is declared in this compilation and has no interception points: name 'sample.top' in lokki { interceptable(...) } (in test sources a package pattern does not apply).
 
-/test.kt:136:27: error: A call of 'first' cannot be intercepted: it is an extension, not a member. Exclude the member it calls.
+/test.kt:136:27: error: A call of 'first' cannot be intercepted: it is an extension, not a member. Exclude the member it calls, or give the extension interception points: name 'sample.first' in lokki { interceptable(...) } (in test sources a package pattern does not apply).
 
 /test.kt:137:30: error: A call of 'typed' cannot be intercepted: it is inline. Exclude the member it calls.
 

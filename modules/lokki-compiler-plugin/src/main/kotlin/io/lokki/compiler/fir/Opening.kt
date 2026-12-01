@@ -3,11 +3,14 @@ package io.lokki.compiler.fir
 import io.lokki.compiler.FINALIZE
 import io.lokki.compiler.InterceptionMark
 import io.lokki.compiler.MockablePatterns
+import org.jetbrains.kotlin.builtins.StandardNames
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.Modality
 import org.jetbrains.kotlin.fir.FirSession
 import org.jetbrains.kotlin.fir.containingClassLookupTag
 import org.jetbrains.kotlin.fir.declarations.FirDeclarationOrigin
+import org.jetbrains.kotlin.fir.declarations.FirFile
+import org.jetbrains.kotlin.fir.declarations.getStringArgument
 import org.jetbrains.kotlin.fir.declarations.toAnnotationClassId
 import org.jetbrains.kotlin.fir.declarations.utils.isCompanion
 import org.jetbrains.kotlin.fir.declarations.utils.isInline
@@ -15,6 +18,7 @@ import org.jetbrains.kotlin.fir.declarations.utils.isInlineOrValue
 import org.jetbrains.kotlin.fir.declarations.utils.isTailRec
 import org.jetbrains.kotlin.fir.declarations.utils.modality
 import org.jetbrains.kotlin.fir.moduleData
+import org.jetbrains.kotlin.fir.packageFqName
 import org.jetbrains.kotlin.fir.resolve.providers.firProvider
 import org.jetbrains.kotlin.fir.resolve.providers.symbolProvider
 import org.jetbrains.kotlin.fir.resolve.toRegularClassSymbol
@@ -26,6 +30,10 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirPropertySymbol
 import org.jetbrains.kotlin.fir.symbols.impl.FirRegularClassSymbol
 import org.jetbrains.kotlin.fir.types.isUnit
 import org.jetbrains.kotlin.fir.unwrapFakeOverrides
+import org.jetbrains.kotlin.load.kotlin.PackagePartClassUtils
+import org.jetbrains.kotlin.name.FqName
+import org.jetbrains.kotlin.name.JvmStandardClassIds
+import org.jetbrains.kotlin.name.Name
 
 internal fun FirRegularClassSymbol.isOpenedInBytecode(session: FirSession): Boolean =
     classKind == ClassKind.CLASS &&
@@ -72,9 +80,15 @@ internal fun FirCallableSymbol<*>.isInterceptableInThisCompilation(session: FirS
     if (origin !is FirDeclarationOrigin.Source || moduleData != session.moduleData) return false
     if (patterns.matches(id) || hasAnnotationFrom(patterns, session)) return true
     val file = session.firProvider.getFirCallableContainerFile(this) ?: return false
-    return file.annotations.any { annotation ->
+    return file.fileClassName(session) in patterns.names || file.annotations.any { annotation ->
         annotation.toAnnotationClassId(session)?.asSingleFqName() in patterns.names
     }
+}
+
+private fun FirFile.fileClassName(session: FirSession): FqName {
+    val jvmName = annotations.find { it.toAnnotationClassId(session) == JvmStandardClassIds.Annotations.JvmName }
+        ?.getStringArgument(StandardNames.NAME)
+    return packageFqName.child(Name.identifier(jvmName ?: PackagePartClassUtils.getFilePartShortName(name)))
 }
 
 private fun FirRegularClassSymbol.matches(patterns: MockablePatterns, session: FirSession): Boolean =

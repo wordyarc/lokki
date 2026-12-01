@@ -107,3 +107,8 @@ fun test() {
     mockStatic(<!LOKKI_OBJECT_NOT_INTERCEPTABLE!>::newId<!>)
     mockConstructor(<!LOKKI_OBJECT_NOT_INTERCEPTABLE!>Engine::class<!>)
 }
+
+@Suppress("LOKKI_FINAL_MEMBERS_NOT_MOCKED")
+fun suppressed() {
+    mock<Engine>()
+}

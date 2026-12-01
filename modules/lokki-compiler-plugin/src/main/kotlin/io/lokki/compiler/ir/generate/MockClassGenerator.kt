@@ -10,12 +10,14 @@ import io.lokki.compiler.ir.addFriendAwareFakeOverrides
 import io.lokki.compiler.ir.collect.MockClassKey
 import io.lokki.compiler.ir.collect.MockClassUsage
 import io.lokki.compiler.ir.collect.MockForm
+import io.lokki.compiler.ir.collect.MockSite
 import io.lokki.compiler.ir.collect.NotMockable
 import io.lokki.compiler.ir.collect.displayName
 import io.lokki.compiler.ir.collect.mockedClass
 import io.lokki.compiler.ir.collect.mockedClassTypeParameters
 import io.lokki.compiler.ir.collect.referencedTypeParameters
 import io.lokki.compiler.ir.collect.withOwnParameters
+import io.lokki.compiler.ir.collect.withoutTypeParameters
 import io.lokki.compiler.ir.irArrayGet
 import io.lokki.compiler.ir.irArrayOf
 import io.lokki.compiler.ir.irCast
@@ -228,9 +230,7 @@ internal class MockClassGenerator(private val lokki: LokkiIrContext) {
         coOriginal.implementOriginal(mock, forward, state, coOriginals, CO_ORIGINAL_BRANCH_BYTES)
         val names = ownParameters.zip(parameters).associate { (own, parameter) -> own.symbol to parameter.owner.name }
         val children = if (usage.relaxedChildren) Children(usage, classes, path) else null
-        val suggestsChainedMocks = { type: IrType ->
-            !usage.relaxedChildren && classes.file.mockability.childProblem(type) == null
-        }
+        val suggestsChainedMocks = { type: IrType -> !usage.relaxedChildren && classes.child(type, path) != null }
         relaxed.implementRelaxed(mock, members, file, children, suggestsChainedMocks) {
             (names[it.symbol] ?: it.name).asString()
         }
@@ -501,6 +501,12 @@ internal class MockClassGenerator(private val lokki: LokkiIrContext) {
 
     private class FileClasses(val file: FileContext, val usages: Map<MockClassKey, MockClassUsage>) {
         val generated = LinkedHashMap<MockClassKey, IrClass>()
+
+        fun child(type: IrType, path: List<IrSimpleType>): MockSite.Mocked? {
+            if (type !is IrSimpleType) return null
+            if (path.any { it.classOrNull == type.classOrNull && type.depth > it.depth }) return null
+            return file.mockability.child(type.withoutTypeParameters())
+        }
     }
 
     private inner class Children(
@@ -509,9 +515,7 @@ internal class MockClassGenerator(private val lokki: LokkiIrContext) {
         private val path: List<IrSimpleType>,
     ) {
         fun default(type: IrSimpleType): RelaxedDefault? {
-            if (type.referencedTypeParameters.isNotEmpty()) return null
-            if (path.any { it.classOrNull == type.classOrNull && type.depth > it.depth }) return null
-            val site = classes.file.mockability.child(type)?.chained() ?: return null
+            val site = classes.child(type, path)?.chained() ?: return null
             val (types, key) = site.types to site.key
             val childUsage = classes.usages[key] ?: MockClassUsage(usage.firstUse, types, DescriptorVisibilities.PRIVATE)
             val child = classes.generated[key] ?: generate(key, childUsage, classes, path + types.type)

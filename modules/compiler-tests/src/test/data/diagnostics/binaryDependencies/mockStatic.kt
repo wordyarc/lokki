@@ -37,6 +37,8 @@ package sample.plain
 
 fun lookup(): String = ""
 
+fun String.shout(): String = uppercase()
+
 // MODULE: test()(main)
 // FILE: test.kt
 package test
@@ -52,6 +54,7 @@ import sample.mocked.native
 import sample.mocked.now
 import sample.mocked.second
 import sample.plain.lookup
+import sample.plain.shout
 
 fun test() {
     mockStatic(::now)
@@ -71,6 +74,7 @@ fun test() {
     every { listOf(1, 2).<!LOKKI_NOT_INTERCEPTABLE!>second<!> } returns 2
     every { <!LOKKI_NOT_INTERCEPTABLE!>native<!>() } returns 2
     every { <!LOKKI_NOT_INTERCEPTABLE!>composable<!>() } returns 2
+    every { "a".<!LOKKI_NOT_INTERCEPTABLE!>shout<!>() } returns ""
 }
 
 fun generated(redirect: sample.mocked.<!DEPRECATION_ERROR!>`ClockKt$LokkiRedirect`<!>?) {

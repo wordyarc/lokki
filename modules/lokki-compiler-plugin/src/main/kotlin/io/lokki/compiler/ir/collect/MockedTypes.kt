@@ -18,6 +18,8 @@ import org.jetbrains.kotlin.ir.types.classOrFail
 import org.jetbrains.kotlin.ir.types.classifierOrNull
 import org.jetbrains.kotlin.ir.types.defaultType
 import org.jetbrains.kotlin.ir.types.extractTypeParameters
+import org.jetbrains.kotlin.ir.types.impl.IrStarProjectionImpl
+import org.jetbrains.kotlin.ir.types.impl.buildSimpleType
 import org.jetbrains.kotlin.ir.types.impl.makeTypeProjection
 import org.jetbrains.kotlin.ir.types.starProjectedType
 import org.jetbrains.kotlin.ir.types.typeOrNull
@@ -93,6 +95,19 @@ internal val IrType.referencedTypeParameters: List<IrTypeParameterSymbol>
 private fun IrType.collectTypeParameters(parameters: MutableSet<IrTypeParameterSymbol>) {
     (classifierOrNull as? IrTypeParameterSymbol)?.let(parameters::add)
     (this as? IrSimpleType)?.arguments?.forEach { it.typeOrNull?.collectTypeParameters(parameters) }
+}
+
+internal fun IrSimpleType.withoutTypeParameters(): IrSimpleType {
+    if (referencedTypeParameters.isEmpty()) return this
+    val erased = arguments.map { argument ->
+        val type = (argument as? IrTypeProjection)?.type
+        when {
+            type?.classifierOrNull is IrTypeParameterSymbol -> IrStarProjectionImpl
+            type is IrSimpleType -> makeTypeProjection(type.withoutTypeParameters(), argument.variance)
+            else -> argument
+        }
+    }
+    return buildSimpleType { arguments = erased }
 }
 
 internal val IrSimpleType.mockedClass: IrClass

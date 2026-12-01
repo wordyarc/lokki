@@ -51,8 +51,8 @@ private val MOCKABLE_OPTION = CliOption(
 private val INTERCEPTABLE_OPTION = CliOption(
     BuildConfig.INTERCEPTABLE_OPTION,
     "<pattern>",
-    "A package followed by '.**', a class, an object, an annotation or a function whose declarations get " +
-        "interception points: classes are also opened, and their constructor calls are intercepted",
+    "A package followed by '.**', a class, an object, an annotation, a function or a file class whose " +
+        "declarations get interception points: classes are also opened, and their constructor calls are intercepted",
     required = false,
     allowMultipleOccurrences = true,
 )

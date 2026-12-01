@@ -6,6 +6,7 @@ import io.lokki.compiler.MockablePatterns
 import io.lokki.compiler.ir.LokkiIrContext
 import io.lokki.compiler.ir.isClassFinalizer
 import io.lokki.compiler.ir.isOverridable
+import org.jetbrains.kotlin.backend.jvm.lower.getFileClassInfo
 import org.jetbrains.kotlin.descriptors.ClassKind
 import org.jetbrains.kotlin.descriptors.DescriptorVisibilities
 import org.jetbrains.kotlin.descriptors.DescriptorVisibility
@@ -56,6 +57,7 @@ internal fun IrClass.isInterceptableBy(mockable: MockablePatterns): Boolean =
 
 internal fun IrDeclarationWithName.isMockableIn(file: IrFile, mockable: MockablePatterns): Boolean =
     mockable.matches(CallableId(file.packageFqName, name)) ||
+        file.getFileClassInfo().facadeClassFqName in mockable.names ||
         mockable.names.any { hasAnnotation(it) || file.hasAnnotation(it) }
 
 private fun IrClass.matches(mockable: MockablePatterns): Boolean =

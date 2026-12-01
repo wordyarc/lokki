@@ -16,6 +16,6 @@
 
 /test.kt:106:19: error: A call of 'hour' cannot be intercepted: 'sample.Clock' has no interception points: add it or its package to lokki { interceptable(...) } of the module that declares it.
 
-/test.kt:107:16: error: Calls of 'newId' cannot be intercepted: it has no interception points: add it, its file or its package to lokki { interceptable(...) } of the module that declares it.
+/test.kt:107:16: error: Calls of 'newId' cannot be intercepted: it has no interception points: add 'sample.newId', its file class or its package to lokki { interceptable(...) } of the module that declares it.
 
 /test.kt:108:21: error: Calls of 'sample.Engine' cannot be intercepted: it has no constructor interception point: add it or its package to lokki { interceptable(...) } of the module that declares it.
