@@ -1,0 +1,5 @@
+lokki
+Copyright 2026 Viktor Kogai
+
+The DSL of lokki follows MockK (https://github.com/mockk/mockk),
+Copyright 2017 github.com/mockk, licensed under the Apache License, Version 2.0.
