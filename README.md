@@ -187,7 +187,8 @@ Differences in behaviour include:
   `any()` never creates a placeholder value.
 - A relaxed mock returns `null` only for a nullable type, zero for numbers and amounts, `""` for strings and an empty
   value for containers. Any other return type throws `LokkiException`, and a child mock is returned only if the
-  declaration that creates the relaxed mock is annotated with `@ChainedMocks`.
+  declaration that creates the relaxed mock is annotated with `@ChainedMocks`. Annotate the variable or the property,
+  as the exception message says: on a file, it generates child mocks for every relaxed mock and `@Mock` field there.
 - Spies are not copies: `spy(Foo(args))` constructs the spy itself, and `spy(existing)` forwards calls to `existing`,
   so the calls that `existing` makes on itself bypass stubs and are not recorded.
 

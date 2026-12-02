@@ -64,6 +64,7 @@ internal class MockSites(
     val blockStatementCalls: Set<IrCall>,
     val constructed: Map<IrClass, ConstructedSite>,
     val reifiedCalls: Map<IrCall, List<ReifiedType>>,
+    val chainedMocksSites: Map<IrCall, String>,
 )
 
 internal class ReifiedType(val type: IrType, val site: MockSite.Mocked)
@@ -79,6 +80,7 @@ internal fun FileContext.collectMockSites(): MockSites {
         collector.blockStatementCalls,
         collector.constructed,
         collector.reifiedCalls,
+        collector.chainedMocksSites,
     )
 }
 
@@ -92,6 +94,10 @@ private class MockCollector(private val file: FileContext) : IrVisitorVoid() {
     val constructed = LinkedHashMap<IrClass, ConstructedSite>()
 
     val reifiedCalls = HashMap<IrCall, List<ReifiedType>>()
+
+    val chainedMocksSites = HashMap<IrCall, String>()
+
+    private val enclosingDeclarations = ArrayList<IrDeclarationBase>()
 
     private val classes = LinkedHashMap<MockClassKey, Usage>()
 
@@ -124,7 +130,9 @@ private class MockCollector(private val file: FileContext) : IrVisitorVoid() {
     override fun visitDeclaration(declaration: IrDeclarationBase) {
         val chains = declaration.hasAnnotation(CoreClass.CHAINED_MOCKS.id)
         if (chains) enclosingChainedMocks++
+        enclosingDeclarations += declaration
         super.visitDeclaration(declaration)
+        enclosingDeclarations.removeLast()
         if (chains) enclosingChainedMocks--
     }
 
@@ -156,6 +164,10 @@ private class MockCollector(private val file: FileContext) : IrVisitorVoid() {
             val used = (site as? MockSite.Mocked)?.chainedIf(relaxed) ?: site
             calls[expression] = used
             if (used is MockSite.Mocked) add(expression, used, strict = kind == IntrinsicKind.MOCK && !relaxed)
+            if (relaxed && used is MockSite.Mocked && !used.types.chained) {
+                enclosingDeclarations.lastOrNull { it.acceptsChainedMocks }?.chainedMocksSite
+                    ?.let { chainedMocksSites[expression] = it }
+            }
         }
         val redirected = when (kind) {
             IntrinsicKind.MOCK_OBJECT -> expression.mockedObjects.orEmpty().mapNotNull(file.redirects::of)

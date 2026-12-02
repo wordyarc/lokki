@@ -55,10 +55,11 @@ fun box(): String {
     every { relaxed.door(6).handle().turn() } returns 6
     val child = relaxed.door(5)
     if (!child.open() || relaxed.door(6).handle().turn() != 6) return "Fail relaxed parent"
-    val hint = "; stub the call or annotate the declaration in chainedCallsWithoutAnnotation.kt that creates " +
+    val childHint = "; stub the call or annotate the declaration in chainedCallsWithoutAnnotation.kt that creates " +
         "the mock with @ChainedMocks"
     val grandchild = message { child.handle() }
-    if (!grandchild.endsWith("returned by $child.handle()$hint")) return "Fail relaxed child: $grandchild"
+    if (!grandchild.endsWith("returned by $child.handle()$childHint")) return "Fail relaxed child: $grandchild"
+    val hint = "; stub the call or annotate 'val relaxed' (chainedCallsWithoutAnnotation.kt:53) with @ChainedMocks"
     val noDefault = message { relaxed.door(7) }
     if (!noDefault.endsWith("returned by $relaxed.door(7)$hint")) return "Fail relaxed hint: $noDefault"
     return "OK"

@@ -140,8 +140,8 @@ fun box(): String {
 
     val plain = mock<Car>(relaxed = true)
     val hinted = message { plain.door(1) }
-    val hint = "relaxed mock has no default for Door returned by $plain.door(1); stub the call or annotate the " +
-        "declaration in test.kt that creates the mock with @ChainedMocks"
+    val hint = "relaxed mock has no default for Door returned by $plain.door(1); stub the call or annotate " +
+        "'val plain' (test.kt:141) with @ChainedMocks"
     if (hinted != hint) return "Fail hint: $hinted"
     val final = message { plain.locked() }
     if (final != "relaxed mock has no default for Locked returned by $plain.locked(); stub the call") {

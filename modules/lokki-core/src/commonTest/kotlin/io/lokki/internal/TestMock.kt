@@ -11,10 +11,11 @@ internal class TestMock(
     aliases: Array<String> = emptyArray(),
     private val suspending: Set<String> = emptySet(),
     private val units: Set<String> = emptySet(),
+    site: String? = null,
 ) : GeneratedMock {
     private val keys = ANY_KEYS + keys
 
-    private val state = MockState(this, MockSpec(name, flags), MockDescriptor("Repo", LokkiAbi.VERSION, this.keys, aliases))
+    private val state = MockState(this, MockSpec(name, flags, site), MockDescriptor("Repo", LokkiAbi.VERSION, this.keys, aliases))
 
     var original: (Int, Array<Any?>) -> Any? = state::noOriginal
 

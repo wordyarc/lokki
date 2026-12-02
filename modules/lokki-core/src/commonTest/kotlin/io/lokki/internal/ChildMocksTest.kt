@@ -187,6 +187,21 @@ class ChildMocksTest {
         assertEquals(noDefault, message())
     }
 
+    @Test
+    fun testRelaxedMockSuggestsChainedMocksOnTheDeclarationThatCreatesIt() {
+        val relaxed = TestMock(null, FIND, flags = RELAXED, site = "'val car' (CarTest.kt:12)")
+        val state = relaxed.`lokki$state`()
+        relaxed.relaxed = { NoRelaxedDefault("Engine", mockable = true, file = "CarTest.kt") }
+
+        val failure = assertFailsWith<LokkiException> { state.answer(FIND_MEMBER, arrayOf(7, true)) }
+
+        assertEquals(
+            "relaxed mock has no default for Engine returned by ${state.name}.find(7, true); stub the call " +
+                "or annotate 'val car' (CarTest.kt:12) with @ChainedMocks",
+            failure.message,
+        )
+    }
+
     private fun link(stubs: Boolean): Any? =
         GeneratedMock.withoutStateChanges { GeneratedMock.link(parent, FIND, stubs, factory, null) { find(1) } }
 

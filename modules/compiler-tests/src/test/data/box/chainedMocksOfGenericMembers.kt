@@ -81,7 +81,7 @@ fun box(): String {
     val plain = mock<Api>(relaxed = true)
     val hinted = message { plain.exchange(String::class.java) }
     val hint = "relaxed mock has no default for Box<T> returned by $plain.exchange(class java.lang.String); stub " +
-        "the call or annotate the declaration in test.kt that creates the mock with @ChainedMocks"
+        "the call or annotate 'val plain' (test.kt:81) with @ChainedMocks"
     if (hinted != hint) return "Fail hint: $hinted"
     val parser = mock<Source<String>>(relaxed = true)
     val expanding = message { parser.next() }

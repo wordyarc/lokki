@@ -35,7 +35,7 @@ internal class ConstructorMocks internal constructor(
                 it.linkStubs()
             }
         }.state
-        return MockSpec(null, SPY or flags, state)
+        return MockSpec(null, SPY or flags, null, state)
     }
 
     internal fun representative(matchers: Array<Matcher<Any?>>): GeneratedMock {

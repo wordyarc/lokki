@@ -32,6 +32,8 @@ internal class MockState(private val owner: Any, spec: MockSpec, internal val de
 
     private val flags = spec.flags
 
+    private val site = spec.site
+
     internal val isObject: Boolean
         get() = flags and OBJECT != 0
 
@@ -357,6 +359,7 @@ internal class MockState(private val owner: Any, spec: MockSpec, internal val de
             if (value !is NoRelaxedDefault) return value
             val hint = when {
                 !value.mockable || link != null -> ""
+                site != null -> " or annotate $site with $CHAINED_MOCKS"
                 value.file == null -> " or annotate the declaration that creates the mock with $CHAINED_MOCKS"
                 else -> " or annotate the declaration in ${value.file} that creates the mock with $CHAINED_MOCKS"
             }

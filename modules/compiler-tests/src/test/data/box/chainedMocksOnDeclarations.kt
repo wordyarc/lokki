@@ -44,8 +44,8 @@ fun box(): String {
     if (local.door().open()) return "Fail: local variable"
 
     val car = plain()
-    val hint = "relaxed mock has no default for Door returned by $car.door(); stub the call or annotate the " +
-        "declaration in chainedMocksOnDeclarations.kt that creates the mock with @ChainedMocks"
+    val hint = "relaxed mock has no default for Door returned by $car.door(); stub the call or annotate " +
+        "'fun plain' (chainedMocksOnDeclarations.kt:18) with @ChainedMocks"
     val message = failure { car.door() }
     if (message != hint) return "Fail: a mock outside the annotated declarations: $message"
     if (annotated().javaClass == car.javaClass) return "Fail: one class for both"

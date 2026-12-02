@@ -37,7 +37,7 @@ fun box(): String {
         e.message!!.replace(Regex("""\(#\d+\)"""), "")
     }
     val expected = "relaxed mock has no default for StateFlow<Int> returned by Feed.state(); stub the call or annotate " +
-        "the declaration in children.kt that creates the mock with @ChainedMocks"
+        "'fun plainFeed' (children.kt:17) with @ChainedMocks"
     if (state != expected) return "Fail StateFlow: $state"
 
     val chained = chainedFeed()

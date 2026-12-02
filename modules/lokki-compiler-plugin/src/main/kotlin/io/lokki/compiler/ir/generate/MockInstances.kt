@@ -24,6 +24,7 @@ import org.jetbrains.kotlin.ir.builders.irBlock
 import org.jetbrains.kotlin.ir.builders.irBlockBody
 import org.jetbrains.kotlin.ir.builders.irCallConstructor
 import org.jetbrains.kotlin.ir.builders.irGet
+import org.jetbrains.kotlin.ir.builders.irNull
 import org.jetbrains.kotlin.ir.builders.irReturn
 import org.jetbrains.kotlin.ir.builders.irString
 import org.jetbrains.kotlin.ir.builders.irTemporary
@@ -68,8 +69,13 @@ internal val IrConstructorCall.recordsPrivateCalls: Int
 internal val MockForm.spyFlags: Int
     get() = if (this == MockForm.Delegation) BuildConfig.FLAG_SPY or BuildConfig.FLAG_DELEGATE else BuildConfig.FLAG_SPY
 
-internal fun IrBuilderWithScope.irSpec(symbols: LokkiSymbols, name: IrExpression, flags: IrExpression): IrExpression =
-    irInvoke(symbols[CoreConstructor.MOCK_SPEC], name, flags)
+internal fun IrBuilderWithScope.irSpec(
+    symbols: LokkiSymbols,
+    name: IrExpression,
+    flags: IrExpression,
+    chainedMocksSite: String? = null,
+): IrExpression =
+    irInvoke(symbols[CoreConstructor.MOCK_SPEC], name, flags, chainedMocksSite?.let(::irString) ?: irNull())
 
 internal fun IrBuilderWithScope.irConstruct(
     mock: IrClass,

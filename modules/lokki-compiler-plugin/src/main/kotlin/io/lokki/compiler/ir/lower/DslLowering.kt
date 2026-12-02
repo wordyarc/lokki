@@ -201,7 +201,8 @@ internal class DslLowering(
                 IntrinsicKind.MOCK -> irFlags(call, 0, MOCK_FLAGS)
                 else -> irFlags(call, types.form.spyFlags, listOf(RECORD_PRIVATE_FLAG))
             }
-            val spec = irSpec(symbols, call.argument(ParameterNames.NAME) ?: irNull(), flags)
+            val chainedMocksSite = sites.chainedMocksSites[call]
+            val spec = irSpec(symbols, call.argument(ParameterNames.NAME) ?: irNull(), flags, chainedMocksSite)
             val typeArguments = types.typeArguments
             val mockType = mock.typeWith(typeArguments)
             val instance = when (types.form) {

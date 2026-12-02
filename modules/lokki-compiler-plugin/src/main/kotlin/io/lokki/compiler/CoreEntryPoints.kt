@@ -116,7 +116,7 @@ internal enum class CoreConstructor(val owner: CoreClass, val arity: Int) {
     EXTERNAL_MOCK_FIELD(CoreClass.EXTERNAL_MOCK_FIELD, 2),
     MOCK_DESCRIPTOR(CoreClass.MOCK_DESCRIPTOR, 3),
     MOCK_DESCRIPTOR_WITH_ALIASES(CoreClass.MOCK_DESCRIPTOR, 4),
-    MOCK_SPEC(CoreClass.MOCK_SPEC, 2),
+    MOCK_SPEC(CoreClass.MOCK_SPEC, 3),
     MOCK_STATE(CoreClass.MOCK_STATE, 3),
     VERIFICATION(CoreClass.VERIFICATION, 6),
     REGISTRATION_SCOPE(CoreClass.REGISTRATION_SCOPE, 0),

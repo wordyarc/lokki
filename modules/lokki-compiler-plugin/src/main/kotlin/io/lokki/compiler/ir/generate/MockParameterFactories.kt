@@ -12,6 +12,7 @@ import io.lokki.compiler.ir.collect.MockClassKey
 import io.lokki.compiler.ir.collect.MockForm
 import io.lokki.compiler.ir.collect.MockParameterField
 import io.lokki.compiler.ir.collect.MockParameterGroup
+import io.lokki.compiler.ir.collect.chainedMocksSite
 import io.lokki.compiler.ir.irCast
 import io.lokki.compiler.ir.irInvoke
 import io.lokki.compiler.ir.typeKey
@@ -115,7 +116,8 @@ internal class MockParameterFactories(private val lokki: LokkiIrContext) {
         }
         site!!
         val mock = mocks.getValue(site.key)
-        val spec = irSpec(symbols, irString(field.name), irInt(field.flags(site.types.form)))
+        val chainedMocksSite = site.takeIf { field.kind != IntrinsicKind.SPY }?.chainedMocksSite(field.parameter)
+        val spec = irSpec(symbols, irString(field.name), irInt(field.flags(site.types.form)), chainedMocksSite)
         return when (site.types.form) {
             MockForm.Mock -> irNewMock(symbols, mock, site.types, spec)
             is MockForm.Construction -> irConstruct(mock, site.types.typeArguments, listOf(spec))

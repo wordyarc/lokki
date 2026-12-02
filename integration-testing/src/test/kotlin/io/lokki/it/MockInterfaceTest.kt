@@ -52,7 +52,7 @@ class MockInterfaceTest {
         assertEquals("", garage.plate())
         assertEquals(
             "relaxed mock has no default for Radio returned by $car.getRadio(); stub the call " +
-                "or annotate the declaration in MockInterfaceTest.kt that creates the mock with @ChainedMocks",
+                "or annotate 'val car' (MockInterfaceTest.kt:48) with @ChainedMocks",
             assertFailsWith<LokkiException> { garage.news() }.message,
         )
     }

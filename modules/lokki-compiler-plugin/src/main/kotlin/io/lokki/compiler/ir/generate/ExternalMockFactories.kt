@@ -9,6 +9,7 @@ import io.lokki.compiler.ir.LokkiIrContext
 import io.lokki.compiler.ir.collect.ExternalMockField
 import io.lokki.compiler.ir.collect.MockClassKey
 import io.lokki.compiler.ir.collect.MockSite
+import io.lokki.compiler.ir.collect.chainedMocksSite
 import io.lokki.compiler.ir.collect.valueType
 import io.lokki.compiler.ir.irCast
 import io.lokki.compiler.ir.irThrowLokkiException
@@ -90,7 +91,12 @@ internal class ExternalMockFactories(private val lokki: LokkiIrContext) {
         return irIfThenElse(
             context.irBuiltIns.anyType,
             irEqualsNull(irGet(delegate)),
-            irNewMock(symbols, mock, site.types, irSpec(symbols, irGet(name), irInt(field.annotation.mockFlags))),
+            irNewMock(
+                symbols,
+                mock,
+                site.types,
+                irSpec(symbols, irGet(name), irInt(field.annotation.mockFlags), site.chainedMocksSite(field.property)),
+            ),
             irThrowLokkiException(symbols, "$property is a mock, not a spy: it takes no object to wrap"),
         )
     }

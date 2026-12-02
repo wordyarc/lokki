@@ -746,6 +746,7 @@ public final class io/lokki/internal/MockParameterValues {
 
 public final class io/lokki/internal/MockSpec {
 	public fun <init> (Ljava/lang/String;I)V
+	public fun <init> (Ljava/lang/String;ILjava/lang/String;)V
 	public final fun getFlags ()I
 	public final fun getName ()Ljava/lang/String;
 }

@@ -12,6 +12,7 @@ import io.lokki.compiler.ir.collect.MockClassKey
 import io.lokki.compiler.ir.collect.MockField
 import io.lokki.compiler.ir.collect.MockFields
 import io.lokki.compiler.ir.collect.MockForm
+import io.lokki.compiler.ir.collect.chainedMocksSite
 import io.lokki.compiler.ir.irHidden
 import org.jetbrains.kotlin.backend.common.lower.DeclarationIrBuilder
 import org.jetbrains.kotlin.descriptors.Modality
@@ -121,7 +122,8 @@ internal class MockFieldInitializers(lokki: LokkiIrContext) {
                 val backingField = field.property.backingField!!
                 val value = irGetField(irGet(self), backingField)
                 val current = irTemporary(value, irType = backingField.type.makeNullable())
-                val spec = irSpec(symbols, irString(field.name), irFlags(field, types.form, flags))
+                val chainedMocksSite = site.takeIf { field.kind != IntrinsicKind.SPY }?.chainedMocksSite(field.property)
+                val spec = irSpec(symbols, irString(field.name), irFlags(field, types.form, flags), chainedMocksSite)
                 val created = when (types.form) {
                     MockForm.Mock -> irNewMock(symbols, mock, types, spec)
                     MockForm.Delegation -> {

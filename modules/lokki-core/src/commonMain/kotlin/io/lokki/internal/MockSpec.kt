@@ -4,9 +4,12 @@ package io.lokki.internal
 internal class MockSpec internal constructor(
     val name: String?,
     val flags: Int,
+    internal val site: String?,
     internal val representative: MockState?,
 ) {
-    constructor(name: String?, flags: Int) : this(name, flags, null)
+    constructor(name: String?, flags: Int) : this(name, flags, null, null)
+
+    constructor(name: String?, flags: Int, site: String?) : this(name, flags, site, null)
 }
 
 internal const val RELAXED = LokkiAbi.FLAG_RELAXED

@@ -123,8 +123,8 @@ private fun missing(block: () -> Any?): String =
 private fun noDefault(type: String, call: String): String =
     "relaxed mock has no default for $type returned by $call; stub the call"
 
-private fun noChild(type: String, call: String): String =
-    noDefault(type, call) + " or annotate the declaration in test.kt that creates the mock with @ChainedMocks"
+private fun noChild(type: String, call: String, site: String): String =
+    noDefault(type, call) + " or annotate $site with @ChainedMocks"
 
 fun box(): String {
     val defaults = mock<Defaults>(relaxed = true)
@@ -191,11 +191,11 @@ fun box(): String {
     val expectedMessages = listOf(
         noDefault("Nothing", "Defaults.nothing()"),
         noDefault("Void", "Defaults.void()"),
-        noChild("Engine", "Defaults.engine(1)"),
+        noChild("Engine", "Defaults.engine(1)", "'val defaults' (test.kt:130)"),
         noDefault("Color", "Defaults.color()"),
         noDefault("Code", "Defaults.code()"),
         noDefault("Result<String>", "Defaults.result()"),
-        noChild("Any", "Defaults.any()"),
+        noChild("Any", "Defaults.any()", "'val defaults' (test.kt:130)"),
         noDefault("Pair<String, List<Int?>>", "Defaults.pairs()"),
         noDefault("type parameter R", "Defaults.convert()"),
         noDefault("Array<R>", "Defaults.converted()"),
@@ -238,7 +238,7 @@ fun box(): String {
     if (java.iterator().hasNext()) return "Fail Java iterator"
     if (java.array().javaClass != Array<String>::class.java) return "Fail Java array"
     val thread = missing { java.thread() }
-    if (thread != noChild("Thread", "JavaDefaults.thread()")) return "Fail Java message: $thread"
+    if (thread != noChild("Thread", "JavaDefaults.thread()", "'val java' (test.kt:233)")) return "Fail Java message: $thread"
     val typeParameters = listOf(missing { java.query("select", listOf("a")) }, missing { java.first(listOf("b")) })
     val expectedTypeParameters = listOf(
         noDefault("type parameter T", "JavaDefaults.query(select, [a])"),
