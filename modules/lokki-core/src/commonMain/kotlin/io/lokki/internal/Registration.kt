@@ -9,6 +9,9 @@ internal object Registration {
     @Volatile
     private var links = emptyArray<Link>()
 
+    @Volatile
+    private var originalLinks = emptyArray<OriginalLink>()
+
     val isActive: Boolean
         get() = registering.containsCurrent()
 
@@ -18,6 +21,9 @@ internal object Registration {
 
     fun exit() {
         registering.remove()
+        if (originalLinks.isEmpty() || registering.containsCurrent()) return
+        val thread = currentThread()
+        synchronized(this) { originalLinks = originalLinks.filter { it.thread !== thread }.toTypedArray() }
     }
 
     fun enterLink(receiver: Any?, key: String, stubs: Boolean, factory: ((MockSpec) -> Any)?, problem: String?): Link? {
@@ -41,7 +47,21 @@ internal object Registration {
         link.taken = true
         return link
     }
+
+    internal fun rememberOriginalLink(value: Any, call: String) {
+        val original = OriginalLink(currentThread(), value, call)
+        synchronized(this) { originalLinks += original }
+    }
+
+    internal fun originalLinkOf(value: Any): String? {
+        val originalLinks = originalLinks
+        if (originalLinks.isEmpty()) return null
+        val thread = currentThread()
+        return originalLinks.lastOrNull { it.thread === thread && it.value === value }?.call
+    }
 }
+
+private class OriginalLink(val thread: Any, val value: Any, val call: String)
 
 @PublishedApi
 internal class Link internal constructor(

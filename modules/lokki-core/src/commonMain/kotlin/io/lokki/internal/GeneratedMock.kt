@@ -26,9 +26,14 @@ internal interface GeneratedMock {
             instance as? GeneratedMock ?: instance?.let(Redirects::find) ?: throw LokkiException(notAMock(instance))
 
         private fun notAMock(instance: Any?): String {
-            val proxy = instance?.let(::dynamicProxyClass) ?: return "$instance is not a lokki mock"
-            return "the JDK dynamic proxy $proxy is not a lokki mock: stub and verify the mock behind it, " +
-                "or proxy the class of the mock instead of its interfaces (proxyTargetClass = true in Spring AOP)"
+            instance?.let(::dynamicProxyClass)?.let { proxy ->
+                return "the JDK dynamic proxy $proxy is not a lokki mock: stub and verify the mock behind it, " +
+                    "or proxy the class of the mock instead of its interfaces (proxyTargetClass = true in Spring AOP)"
+            }
+            val link = instance?.let(Registration::originalLinkOf) ?: return "$instance is not a lokki mock"
+            return "$instance is not a lokki mock: $link returned it from the original implementation, because a " +
+                "spy answers a link of a call chain like any call without a stub. Stub the link first to return a " +
+                "mock or a spy, such as 'every { … } returns spy(…)'"
         }
 
         inline fun <T> withoutStateChanges(block: () -> T): T {

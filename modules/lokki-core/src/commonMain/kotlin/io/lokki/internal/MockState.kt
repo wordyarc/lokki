@@ -85,12 +85,18 @@ internal class MockState(private val owner: Any, spec: MockSpec, internal val de
         respond(
             member,
             arguments,
-            { record -> returned(record, mock.`lokki$original`(member, arguments)) },
+            { record, link ->
+                val value = returned(record, mock.`lokki$original`(member, arguments))
+                if (link != null && value != null && value !is GeneratedMock) {
+                    Registration.rememberOriginalLink(value, call(member, arguments.joinToString { it.toStr() }))
+                }
+                value
+            },
         ) { answer, call, record -> returned(record, markingThrown(record) { answer.answer(call) }) }
 
     @Suppress("UNCHECKED_CAST")
     suspend fun <T> coAnswer(member: Int, arguments: Array<Any?>): T =
-        respond(member, arguments, { mock.`lokki$coOriginal`(member, arguments) }) { answer, call, record ->
+        respond(member, arguments, { _, _ -> mock.`lokki$coOriginal`(member, arguments) }) { answer, call, record ->
             if (record == null) answer.coAnswer(call) else coReturned(record, answer, call)
         } as T
 
@@ -268,10 +274,10 @@ internal class MockState(private val owner: Any, spec: MockSpec, internal val de
     private inline fun respond(
         member: Int,
         arguments: Array<Any?>,
-        original: (CallRecord?) -> Any?,
+        original: (CallRecord?, Link?) -> Any?,
         answer: (Answer<Any?>, Call, CallRecord?) -> Any?,
     ): Any? {
-        if (representative != null && data.isDetached) return original(null)
+        if (representative != null && data.isDetached) return original(null, null)
         if (scope == null && LokkiScope.isAnyOpen) borrower()
         val capture = capture
         if (capture != null && capture.member == member && capture.thread === currentThread()) {
@@ -285,7 +291,7 @@ internal class MockState(private val owner: Any, spec: MockSpec, internal val de
             else -> null
         }
         val stub = data.findStub(member, arguments) ?: return when {
-            answersWithOriginal(member) -> original(record)
+            answersWithOriginal(member) -> original(record, link)
             link?.factory != null -> linkedChild(member, equalTo(arguments), link.stubs, link.factory)
             else -> defaultAnswer(member, arguments, record, link)
         }
