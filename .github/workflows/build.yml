@@ -155,7 +155,7 @@ jobs:
           - kotlin: '2.4.10'
           - kotlin: '2.4.21'
             compiler-tests: true
-          - kotlin: '2.5.0-RC'
+          - kotlin: '2.5.0'
             compiler-tests: true
 
     env:

@@ -25,7 +25,7 @@ may be rejected by a newer runtime: recompile test fixtures and test libraries w
 
 ## Requirements
 
-- Kotlin 2.4.0 – 2.5.0-RC. Mocking objects, top-level functions, constructors and private functions needs 2.4.20 or
+- Kotlin 2.4.0 – 2.5.0. Mocking objects, top-level functions, constructors and private functions needs 2.4.20 or
   newer.
 - Gradle 9.0 or newer.
 - JVM target 17 or newer for test code.

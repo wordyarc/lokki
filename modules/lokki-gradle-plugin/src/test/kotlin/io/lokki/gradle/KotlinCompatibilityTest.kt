@@ -6,14 +6,14 @@ import kotlin.test.assertEquals
 class KotlinCompatibilityTest {
     @Test
     fun testReleasesBetweenOldestAndLatestAreSupported() {
-        for (version in listOf("2.4.0", "2.4.10", "2.4.20", "2.4.21")) {
+        for (version in listOf("2.4.0", "2.4.10", "2.4.20", "2.4.21", "2.5.0")) {
             assertEquals(KotlinCompatibility.SUPPORTED, compatibility(version), version)
         }
     }
 
     @Test
     fun testPreReleasesUpToLatestTestedAreSupported() {
-        for (version in listOf("2.4.20-Beta1", "2.4.20-RC2", "2.5.0-Beta2", "2.5.0-RC")) {
+        for (version in listOf("2.4.20-Beta1", "2.4.20-RC2", "2.5.0-Beta2", "2.5.0-RC", "2.5.0-RC2")) {
             assertEquals(KotlinCompatibility.SUPPORTED, compatibility(version), version)
         }
     }
@@ -36,18 +36,19 @@ class KotlinCompatibilityTest {
     fun testDevBuildIsTheReleaseItPrecedes() {
         assertEquals(KotlinCompatibility.SUPPORTED, compatibility("2.4.0-dev-1234"))
         assertEquals(KotlinCompatibility.OLDER_THAN_SUPPORTED, compatibility("2.3.20-dev-1234"))
-        assertEquals(KotlinCompatibility.NEWER_THAN_TESTED, compatibility("2.5.0-dev-1234"))
+        assertEquals(KotlinCompatibility.SUPPORTED, compatibility("2.5.0-dev-1234"))
+        assertEquals(KotlinCompatibility.NEWER_THAN_TESTED, compatibility("2.5.20-dev-1234"))
     }
 
     @Test
     fun testReleaseOfLatestTestedPreReleaseIsNewerThanTested() {
-        assertEquals(KotlinCompatibility.NEWER_THAN_TESTED, compatibility("2.5.0"))
-        assertEquals(KotlinCompatibility.NEWER_THAN_TESTED, compatibility("2.5.0-RC2"))
+        assertEquals(KotlinCompatibility.NEWER_THAN_TESTED, kotlinCompatibility("2.5.0", "2.4.0", "2.5.0-RC"))
+        assertEquals(KotlinCompatibility.NEWER_THAN_TESTED, kotlinCompatibility("2.5.0-RC2", "2.4.0", "2.5.0-RC"))
     }
 
     @Test
     fun testLaterReleasesAreNewerThanTested() {
-        for (version in listOf("2.5.20", "2.6.0-Beta1", "9.0.0")) {
+        for (version in listOf("2.5.10", "2.5.20-Beta1", "2.6.0-Beta1", "9.0.0")) {
             assertEquals(KotlinCompatibility.NEWER_THAN_TESTED, compatibility(version), version)
         }
     }
@@ -65,5 +66,5 @@ class KotlinCompatibilityTest {
         }
     }
 
-    private fun compatibility(version: String): KotlinCompatibility = kotlinCompatibility(version, "2.4.0", "2.5.0-RC")
+    private fun compatibility(version: String): KotlinCompatibility = kotlinCompatibility(version, "2.4.0", "2.5.0")
 }
